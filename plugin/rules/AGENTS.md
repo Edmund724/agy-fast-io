@@ -13,6 +13,7 @@
 
 - 原生命令约束：读文件用 `read_file`，不用 `cat`/`Get-Content`；找文件用 `rg --files`，不用 `find`；看改动用 `git diff`；`ls` 不传 Unix 参数（如 `-la`），不用 `tail`/`head` 等非原生 Unix 命令。
 - 必审命令合并与限流：互不依赖的校验/构建/测试等执行类步骤，用 `&&` 合并为一次 `run_command`；优先用工具自带精简参数控量（如 `-q`、`-n`），长输出加 `| Select-Object -First 60` 或 `-Last 20`。
+- 写 `.git` 命令直走沙箱外：Windows 沙箱默认禁止写 `.git`，执行 `git add`、`git commit`、`git tag`、`git worktree`、`git branch`（增删改）、`git switch`/`merge`/`rebase` 等写操作时直接传 `BypassSandbox: true`，不先在沙箱内试错；只读 git 命令仍走沙箱内白名单，且不与构建/测试命令用 `&&` 拼在同一次沙箱外调用中。
 - 修改文件：小改动用 `edit_file`，同文件邻近多处合并为一次，独立文件同轮并行；跨 ≥5 个文件的机械替换用单次脚本批处理后再 `git diff` 核对。
 
 ## 3. 输出与收尾
